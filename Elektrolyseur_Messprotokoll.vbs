@@ -18,11 +18,6 @@ Dim dblVoltage, dblImpedance, dblPhase, dblResistance, dblCapacitance
 Dim arrCurrentSteps, arrDurations, arrCSVFiles
 Dim strCSVPath, strCSVHeader, strCSVData
 
-' ============================================================================
-' INITIALISIERUNG
-' ============================================================================
-Option Explicit
-
 ' Konstanten
 Const INITIAL_CHAR_0A = 0
 Const INITIAL_CHAR_096A = 0.96
@@ -40,7 +35,7 @@ Dim dblDurationValues(31)
 Dim intMeasurementInterval
 
 ' ============================================================================
-' HAUPTPROGRAMM
+' HAUPTPROGRAMM STARTET
 ' ============================================================================
 
 ' Initialize
@@ -64,7 +59,7 @@ PrintLog "Messprotokoll gestartet..."
 PrintLog "Output-Verzeichnis: " & strOutputDir
 
 ' Stromstufen-Tabelle initialisieren
-InitializeCurrentSteps()
+Call InitializeCurrentSteps()
 
 ' ============================================================================
 ' 1. INITIALE CHARAKTERISIERUNG (3 Stromstufen)
@@ -75,15 +70,15 @@ PrintLog "======================================================================
 
 ' 0 A - 60 Sekunden
 PrintLog "Schritt 1/3: Charakterisierung bei 0.0 A für 60 Sekunden..."
-MeasureAndExport 0, INITIAL_CHAR_DURATION, "Initial_Characterization_0_0A"
+Call MeasureAndExport(0, INITIAL_CHAR_DURATION, "Initial_Characterization_0_0A")
 
 ' 0.96 A - 60 Sekunden
 PrintLog "Schritt 2/3: Charakterisierung bei 0.96 A für 60 Sekunden..."
-MeasureAndExport INITIAL_CHAR_096A, INITIAL_CHAR_DURATION, "Initial_Characterization_0_96A"
+Call MeasureAndExport(INITIAL_CHAR_096A, INITIAL_CHAR_DURATION, "Initial_Characterization_0_96A")
 
 ' 4 A - 60 Sekunden
 PrintLog "Schritt 3/3: Charakterisierung bei 4.0 A für 60 Sekunden..."
-MeasureAndExport INITIAL_CHAR_4A, INITIAL_CHAR_DURATION, "Initial_Characterization_4_0A"
+Call MeasureAndExport(INITIAL_CHAR_4A, INITIAL_CHAR_DURATION, "Initial_Characterization_4_0A")
 
 ' ============================================================================
 ' 2. CONTINUOUS SINGLE FREQUENCY IMPEDANZMESSUNG (1000 Hz)
@@ -102,7 +97,7 @@ Tag("E600000_Y3") = True  ' Messung aktivieren
 Sleep 1000  ' 1 Sekunde warten
 
 ' CSFI durchführen und exportieren
-ExportCSFIMeasurement CSFI_FREQUENCY, CSFI_DURATION, "CSFI_1000Hz"
+Call ExportCSFIMeasurement(CSFI_FREQUENCY, CSFI_DURATION, "CSFI_1000Hz")
 
 ' Tag zurücksetzen
 Tag("E602000_W1") = 0
@@ -117,7 +112,7 @@ PrintLog "PHASE 3: IMPEDANZ-SWEEP (51 Messpunkte, logarithmisch)"
 PrintLog "============================================================================"
 PrintLog "Frequenzbereich: 200 kHz → 1 Hz, 51 Messpunkte..."
 
-ExportImpedanceSweep()
+Call ExportImpedanceSweep()
 
 ' ============================================================================
 ' 4. 32 CHRONOPOTENTIOMETRISCHE SCHRITTE
@@ -138,7 +133,7 @@ For intStepCount = 0 To 31
     Tag("E600000_Y3") = True
     
     ' Messungen durchführen
-    MeasureAndExport dblCurrent, dblDuration, "Chronopotentiometry_Step_" & Format(intStepCount + 1, "00")
+    Call MeasureAndExport(dblCurrent, dblDuration, "Chronopotentiometry_Step_" & Format(intStepCount + 1, "00"))
     
     ' Tag zurücksetzen
     Tag("E602000_W1") = 0
